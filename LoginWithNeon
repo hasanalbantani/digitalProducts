@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Interaktif dengan Efek Neon</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #001f3f;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Background particles effect */
+        .particles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: float 20s infinite linear;
+        }
+
+        @keyframes float {
+            from {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            to {
+                transform: translateY(-100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Container for login area */
+        .login-container {
+            position: relative;
+            width: 400px;
+            height: 500px;
+            perspective: 1000px;
+        }
+
+        /* Logo/Image container */
+        .logo-container {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 1;
+            transition: opacity 0.5s ease-in-out;
+            pointer-events: none;
+        }
+
+        .logo-container.hidden {
+            opacity: 0;
+        }
+
+        .logo-image {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            box-shadow: 0 0 50px rgba(0, 255, 255, 0.5);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 0 50px rgba(0, 255, 255, 0.5);
+            }
+            50% {
+                transform: scale(1.05);
+                box-shadow: 0 0 80px rgba(0, 255, 255, 0.8);
+            }
+        }
+
+        .company-name {
+            color: #fff;
+            font-size: 2rem;
+            margin-top: 20px;
+            text-shadow: 0 0 20px rgba(0, 255, 255, 0.8);
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from {
+                text-shadow: 0 0 20px rgba(0, 255, 255, 0.8);
+            }
+            to {
+                text-shadow: 0 0 30px rgba(0, 255, 255, 1), 0 0 40px rgba(0, 255, 255, 0.8);
+            }
+        }
+
+        /* Login form */
+        .login-form {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 31, 63, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            opacity: 0;
+            transform: rotateY(90deg);
+            transition: all 0.5s ease-in-out;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .login-form.show {
+            opacity: 1;
+            transform: rotateY(0deg);
+            pointer-events: all;
+        }
+
+        /* Neon border effect */
+        .login-form::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, #ff0080, #ff8c00, #40e0d0, #ff0080, #ff8c00);
+            background-size: 400% 400%;
+            border-radius: 20px;
+            z-index: -1;
+            animation: neonRotate 3s ease infinite;
+            filter: blur(5px);
+        }
+
+        @keyframes neonRotate {
+            0% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        .form-title {
+            color: #fff;
+            font-size: 2rem;
+            text-align: center;
+            margin-bottom: 30px;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            color: #fff;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.15);
+            border-color: #40e0d0;
+            box-shadow: 0 0 15px rgba(64, 224, 208, 0.5);
+        }
+
+        .input-group label {
+            position: absolute;
+            left: 15px;
+            top: 15px;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            pointer-events: none;
+        }
+
+        .input-group input:focus + label,
+        .input-group input:not(:placeholder-shown) + label {
+            top: -10px;
+            left: 10px;
+            font-size: 0.8rem;
+            color: #40e0d0;
+            background: #001f3f;
+            padding: 0 5px;
+        }
+
+        .remember-forgot {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.9rem;
+        }
+
+        .remember-forgot a {
+            color: #40e0d0;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .remember-forgot a:hover {
+            color: #ff8c00;
+            text-shadow: 0 0 5px rgba(255, 140, 0, 0.5);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(45deg, #ff0080, #ff8c00);
+            border: none;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(255, 0, 128, 0.5);
+        }
+
+        .login-btn:active {
+            transform: translateY(0);
+        }
+
+        .login-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .login-btn:hover::before {
+            left: 100%;
+        }
+
+        .signup-link {
+            text-align: center;
+            margin-top: 20px;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .signup-link a {
+            color: #40e0d0;
+            text-decoration: none;
+            font-weight: bold;
+            transition: color 0.3s ease;
+        }
+
+        .signup-link a:hover {
+            color: #ff8c00;
+        }
+
+        /* Hover instruction */
+        .hover-instruction {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.9rem;
+            animation: blink 2s infinite;
+        }
+
+        @keyframes blink {
+            0%, 50%, 100% {
+                opacity: 1;
+            }
+            25%, 75% {
+                opacity: 0.5;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background particles -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Login container -->
+    <div class="login-container" id="loginContainer">
+        <!-- Logo container -->
+        <div class="logo-container" id="logoContainer">
+            <img src="https://picsum.photos/seed/neonlogo/200/200.jpg" alt="Company Logo" class="logo-image">
+            <h1 class="company-name">NEON TECH</h1>
+        </div>
+
+        <!-- Login form -->
+        <form class="login-form" id="loginForm">
+            <h2 class="form-title">Masuk</h2>
+            
+            <div class="input-group">
+                <input type="text" id="username" placeholder=" " required>
+                <label for="username">Username</label>
+            </div>
+
+            <div class="input-group">
+                <input type="password" id="password" placeholder=" " required>
+                <label for="password">Password</label>
+            </div>
+
+            <div class="remember-forgot">
+                <label>
+                    <input type="checkbox" style="margin-right: 5px;">
+                    Ingat saya
+                </label>
+                <a href="#">Lupa password?</a>
+            </div>
+
+            <button type="submit" class="login-btn">MASUK</button>
+
+            <div class="signup-link">
+                Belum punya akun? <a href="#">Daftar sekarang</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Hover instruction -->
+    <div class="hover-instruction" id="hoverInstruction">
+        Arahkan mouse ke area ini untuk login
+    </div>
+
+    <script>
+        // Create background particles
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 50;
+
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                
+                // Random size
+                const size = Math.random() * 5 + 2;
+                particle.style.width = size + 'px';
+                particle.style.height = size + 'px';
+                
+                // Random position
+                particle.style.left = Math.random() * 100 + '%';
+                
+                // Random animation delay
+                particle.style.animationDelay = Math.random() * 20 + 's';
+                particle.style.animationDuration = (Math.random() * 20 + 20) + 's';
+                
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // Initialize particles
+        createParticles();
+
+        // Login form interaction
+        const loginContainer = document.getElementById('loginContainer');
+        const loginForm = document.getElementById('loginForm');
+        const logoContainer = document.getElementById('logoContainer');
+        const hoverInstruction = document.getElementById('hoverInstruction');
+
+        let isMouseInContainer = false;
+        let hideTimeout;
+
+        function showLoginForm() {
+            clearTimeout(hideTimeout);
+            if (!isMouseInContainer) {
+                isMouseInContainer = true;
+                loginForm.classList.add('show');
+                logoContainer.classList.add('hidden');
+                hoverInstruction.style.display = 'none';
+            }
+        }
+
+        function hideLoginForm() {
+            hideTimeout = setTimeout(() => {
+                if (isMouseInContainer) {
+                    isMouseInContainer = false;
+                    loginForm.classList.remove('show');
+                    logoContainer.classList.remove('hidden');
+                    hoverInstruction.style.display = 'block';
+                }
+            }, 500);
+        }
+
+        // Mouse events
+        loginContainer.addEventListener('mouseenter', showLoginForm);
+        loginContainer.addEventListener('mouseleave', hideLoginForm);
+
+        // Keep form visible if mouse is over form
+        loginForm.addEventListener('mouseenter', () => {
+            clearTimeout(hideTimeout);
+        });
+
+        loginForm.addEventListener('mouseleave', () => {
+            if (!loginContainer.matches(':hover')) {
+                hideLoginForm();
+            }
+        });
+
+        // Form submission
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            // Simple validation
+            if (username && password) {
+                // Create success message
+                const successMsg = document.createElement('div');
+                successMsg.style.cssText = `
+                    position: fixed;
+                    top: 50%;
+                    left: 50%;
+                    transform: translate(-50%, -50%);
+                    background: linear-gradient(45deg, #00ff00, #00cc00);
+                    color: white;
+                    padding: 20px 40px;
+                    border-radius: 10px;
+                    font-size: 1.2rem;
+                    font-weight: bold;
+                    box-shadow: 0 0 30px rgba(0, 255, 0, 0.8);
+                    z-index: 1000;
+                    animation: successPulse 0.5s ease;
+                `;
+                successMsg.textContent = 'Login Berhasil!';
+                document.body.appendChild(successMsg);
+                
+                // Add success animation
+                const style = document.createElement('style');
+                style.textContent = `
+                    @keyframes successPulse {
+                        0% { transform: translate(-50%, -50%) scale(0.8); opacity: 0; }
+                        50% { transform: translate(-50%, -50%) scale(1.1); }
+                        100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+                    }
+                `;
+                document.head.appendChild(style);
+                
+                // Remove message after 2 seconds
+                setTimeout(() => {
+                    successMsg.remove();
+                    style.remove();
+                    loginForm.reset();
+                    hideLoginForm();
+                }, 2000);
+            }
+        });
+
+        // Add some interactive effects to inputs
+        const inputs = document.querySelectorAll('input[type="text"], input[type="password"]');
+        inputs.forEach(input => {
+            input.addEventListener('focus', () => {
+                input.parentElement.style.transform = 'scale(1.02)';
+            });
+            
+            input.addEventListener('blur', () => {
+                input.parentElement.style.transform = 'scale(1)';
+            });
+        });
+    </script>
+</body>
+</html>
